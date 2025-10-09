@@ -39,7 +39,7 @@ public class FileServiceImpl implements FileService {
         Path filePath = dirPath.resolve(fileName);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-        return ResponseEntity.ok("File saved as " + fileName);
+        return ResponseEntity.ok(fileName);
     }
 
     @Override

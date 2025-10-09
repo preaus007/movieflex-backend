@@ -17,20 +17,20 @@ import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
-@RequestMapping("/file/")
+@RequestMapping
 public class FileController {
     private final FileService fileService;
 
     @Value("${project.poster}")
     private String path;
 
-    @PostMapping("/upload")
+    @PostMapping("/file/upload")
     private ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) throws IOException {
         String uploadedFileName = String.valueOf(fileService.uploadFile(path, file));
         return ResponseEntity.ok().body("File uploaded: " + uploadedFileName);
     }
 
-    @GetMapping("/{fileName}")
+    @GetMapping("/file/{fileName}")
     private void getResourceFile(@PathVariable String fileName, HttpServletResponse response) throws IOException {
         InputStream resourceFile = fileService.getResourceFile(path, fileName).getBody();
         response.setContentType(MediaType.IMAGE_PNG_VALUE);

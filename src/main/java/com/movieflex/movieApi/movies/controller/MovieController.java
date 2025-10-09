@@ -1,0 +1,31 @@
+package com.movieflex.movieApi.movies.controller;
+
+import com.movieflex.movieApi.movies.request.AddNewMovieRequest;
+import com.movieflex.movieApi.movies.response.MovieResponse;
+import com.movieflex.movieApi.movies.service.MovieService;
+import com.movieflex.movieApi.movies.utils.Converter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+
+@RestController
+@RequestMapping
+@CrossOrigin
+@RequiredArgsConstructor(onConstructor_ = @Autowired)
+public class MovieController {
+    private final MovieService movieService;
+
+    @PostMapping("/add-movie")
+    public ResponseEntity<MovieResponse> addNewMovie(
+            @RequestPart MultipartFile poster, @RequestPart String data) throws IOException {
+
+        AddNewMovieRequest movieDto = Converter.convertToObject(data);
+        MovieResponse response = movieService.addNewMovie(poster, movieDto);
+        return ResponseEntity.ok(response);
+    }
+}
