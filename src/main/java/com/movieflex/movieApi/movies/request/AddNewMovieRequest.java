@@ -1,6 +1,5 @@
 package com.movieflex.movieApi.movies.request;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -31,6 +30,8 @@ public class AddNewMovieRequest {
     @Min(value = 1888, message = "Invalid release year")
     @Max(value = 2100, message = "Invalid release year")
     private Integer releaseYear;
+
+    private String poster;
 
     private String posterUrl;
 

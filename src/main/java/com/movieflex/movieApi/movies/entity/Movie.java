@@ -44,5 +44,5 @@ public class Movie {
     @Max(value = 2100, message = "Invalid release year")
     private Integer releaseYear;
 
-    private String posterUrl;
+    private String poster;
 }
