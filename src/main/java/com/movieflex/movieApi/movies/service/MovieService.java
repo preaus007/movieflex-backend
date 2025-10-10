@@ -10,6 +10,6 @@ import java.util.List;
 public interface MovieService {
 
     MovieResponse addNewMovie(MultipartFile poster, AddNewMovieRequest addNewMovie) throws IOException;
-    AddNewMovieRequest getMovieById(Long id);
-    List<AddNewMovieRequest> getAllMovies();
+    MovieResponse getMovieById(Long id);
+    List<MovieResponse> getAllMovies();
 }
