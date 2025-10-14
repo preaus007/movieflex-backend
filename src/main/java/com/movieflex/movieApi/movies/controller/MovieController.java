@@ -40,14 +40,15 @@ public class MovieController {
         return ResponseEntity.ok(movieService.getAllMovies());
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/update/{id}")
     public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id,
-                                                     @RequestBody AddNewMovieRequest addNewMovie,
+                                                     @RequestBody String data,
                                                      @RequestPart MultipartFile poster) throws IOException {
-        return ResponseEntity.ok(movieService.updateMovie(id, addNewMovie, poster));
+        AddNewMovieRequest updatedData = Converter.convertToObject(data);
+        return ResponseEntity.ok(movieService.updateMovie(id, updatedData, poster));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteMovie(@PathVariable Long id) throws IOException {
         String response = movieService.deleteMovie(id);
         return ResponseEntity.ok(response);
