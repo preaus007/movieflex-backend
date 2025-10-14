@@ -13,5 +13,5 @@ public interface MovieService {
     MovieResponse getMovieById(Long id);
     List<MovieResponse> getAllMovies();
     MovieResponse updateMovie(Long id, AddNewMovieRequest addNewMovie, MultipartFile file) throws IOException;
-    String deleteMovie(Long id);
+    String deleteMovie(Long id) throws IOException;
 }

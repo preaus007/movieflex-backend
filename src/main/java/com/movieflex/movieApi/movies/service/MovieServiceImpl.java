@@ -164,8 +164,10 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public String deleteMovie(Long id) {
-        movieRepository.deleteById(id);
+    public String deleteMovie(Long id) throws IOException {
+        Movie movie = movieRepository.findById(id).orElseThrow(() -> new RuntimeException("Movie not found"));
+        Files.deleteIfExists(Paths.get(path + File.separator + movie.getPoster()));
+        movieRepository.delete(movie);
         return String.format("Movie with id %d was deleted", id);
     }
 }

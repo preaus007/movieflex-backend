@@ -48,7 +48,7 @@ public class MovieController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteMovie(@PathVariable Long id) {
+    public ResponseEntity<String> deleteMovie(@PathVariable Long id) throws IOException {
         String response = movieService.deleteMovie(id);
         return ResponseEntity.ok(response);
     }
