@@ -44,6 +44,7 @@ public class MovieController {
     public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id,
                                                      @RequestBody String data,
                                                      @RequestPart MultipartFile poster) throws IOException {
+        if(poster.isEmpty()){ poster = null;}
         AddNewMovieRequest updatedData = Converter.convertToObject(data);
         return ResponseEntity.ok(movieService.updateMovie(id, updatedData, poster));
     }
