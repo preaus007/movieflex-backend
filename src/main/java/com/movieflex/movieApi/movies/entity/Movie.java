@@ -7,12 +7,15 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Set;
 
 @Entity
 @Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "movies")
 public class Movie {
     @Id
@@ -44,14 +47,4 @@ public class Movie {
     private Integer releaseYear;
 
     private String poster;
-
-    public Movie(String movieTitle, String movieStory, String director, String studio, Set<String> movieCast, Integer releaseYear, String poster) {
-        this.movieTitle = movieTitle;
-        this.movieStory = movieStory;
-        this.director = director;
-        this.studio = studio;
-        this.movieCast = movieCast;
-        this.releaseYear = releaseYear;
-        this.poster = poster;
-    }
 }

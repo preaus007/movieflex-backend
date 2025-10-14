@@ -32,7 +32,4 @@ public class AddNewMovieRequest {
     private Integer releaseYear;
 
     private String poster;
-
-    private String posterUrl;
-
 }

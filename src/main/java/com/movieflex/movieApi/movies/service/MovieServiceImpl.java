@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,12 +34,16 @@ public class MovieServiceImpl implements MovieService {
 
     @Override
     public MovieResponse addNewMovie(MultipartFile poster, AddNewMovieRequest addNewMovie) throws IOException {
+        if(Files.exists(Paths.get(path + File.separator + poster.getOriginalFilename()))) {
+            throw new RuntimeException("File already exists");
+        }
         // 1. Upload a file
         String uploadedFileName = fileService.uploadFile(path, poster).getBody();
         // 2. set the filed "poster"
         addNewMovie.setPoster(uploadedFileName);
         // 3. map dto to movie obj
         Movie movie = new Movie(
+                null,
                 addNewMovie.getMovieTitle(),
                 addNewMovie.getMovieStory(),
                 addNewMovie.getDirector(),
@@ -104,4 +111,64 @@ public class MovieServiceImpl implements MovieService {
 
         return movieResponses;
     }
+
+    @Override
+    public MovieResponse updateMovie(Long id, AddNewMovieRequest updatedMovie, MultipartFile poster) throws IOException {
+
+        // 1. Check if movie obj is already exists
+        Movie movie = movieRepository.findById(id).orElseThrow(() -> new RuntimeException("Movie not found"));
+
+        // 2. if file is null do nothing but if file is not null, replace it
+        String fileName = movie.getPoster(); // keep existing by default
+
+        if (poster != null && !poster.isEmpty()) {
+            // Delete old poster if exists
+            Files.deleteIfExists(Paths.get(path + File.separator + movie.getPoster()));
+
+            // Upload new file
+            fileName = fileService.uploadFile(path, poster).getBody();
+        }
+
+        // 3. set movie dto poster value
+        updatedMovie.setPoster(fileName);
+
+        // 4. map it to movie obj
+        Movie newMovie = new Movie(
+            movie.getId(),
+            updatedMovie.getMovieTitle(),
+            updatedMovie.getMovieStory(),
+            updatedMovie.getDirector(),
+            updatedMovie.getStudio(),
+            updatedMovie.getMovieCast(),
+            updatedMovie.getReleaseYear(),
+            updatedMovie.getPoster()
+        );
+
+        // 5. save the movie obj
+        movieRepository.save(newMovie);
+
+        // 6. generate posterUrl
+        String posterUrl = baseUrl + "/api/v1/file/" + fileName;
+
+        // 7. return response
+        return new MovieResponse(
+            newMovie.getMovieTitle(),
+            newMovie.getMovieStory(),
+            newMovie.getDirector(),
+            newMovie.getStudio(),
+            newMovie.getMovieCast(),
+            newMovie.getReleaseYear(),
+            newMovie.getPoster(),
+            posterUrl
+        );
+    }
+
+    @Override
+    public String deleteMovie(Long id) {
+        movieRepository.deleteById(id);
+        return String.format("Movie with id %d was deleted", id);
+    }
 }
+
+
+

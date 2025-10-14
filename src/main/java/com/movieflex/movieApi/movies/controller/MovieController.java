@@ -6,7 +6,6 @@ import com.movieflex.movieApi.movies.service.MovieService;
 import com.movieflex.movieApi.movies.utils.Converter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,4 +39,19 @@ public class MovieController {
     public ResponseEntity<List<MovieResponse>> getAllMovies() {
         return ResponseEntity.ok(movieService.getAllMovies());
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id,
+                                                     @RequestBody AddNewMovieRequest addNewMovie,
+                                                     @RequestPart MultipartFile poster) throws IOException {
+        return ResponseEntity.ok(movieService.updateMovie(id, addNewMovie, poster));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteMovie(@PathVariable Long id) {
+        String response = movieService.deleteMovie(id);
+        return ResponseEntity.ok(response);
+    }
+
+
 }
