@@ -1,5 +1,7 @@
 package com.movieflex.movieApi.movies.service;
 
+import com.movieflex.movieApi.exception.FileAlreadyExistsException;
+import com.movieflex.movieApi.exception.NotFoundException;
 import com.movieflex.movieApi.movies.entity.Movie;
 import com.movieflex.movieApi.movies.repository.MovieRepository;
 import com.movieflex.movieApi.movies.request.AddNewMovieRequest;
@@ -7,10 +9,8 @@ import com.movieflex.movieApi.movies.response.MovieResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,7 +35,7 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public MovieResponse addNewMovie(MultipartFile poster, AddNewMovieRequest addNewMovie) throws IOException {
         if(Files.exists(Paths.get(path + File.separator + poster.getOriginalFilename()))) {
-            throw new RuntimeException("File already exists");
+            throw new FileAlreadyExistsException("File already exists");
         }
         // 1. Upload a file
         String uploadedFileName = fileService.uploadFile(path, poster).getBody();
@@ -71,7 +71,7 @@ public class MovieServiceImpl implements MovieService {
 
     @Override
     public MovieResponse getMovieById(Long id) {
-        Movie movie = movieRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
+        Movie movie = movieRepository.findById(id).orElseThrow(() -> new NotFoundException("Movie not found"));
 
         String posterUrl = baseUrl + "/api/v1/file/" + movie.getPoster();
 
@@ -113,10 +113,10 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public MovieResponse updateMovie(Long id, AddNewMovieRequest updatedMovie, MultipartFile poster) throws IOException {
+    public MovieResponse updateMovie(Long id, MultipartFile poster, AddNewMovieRequest updatedMovie) throws IOException {
 
         // 1. Check if movie obj is already exists
-        Movie movie = movieRepository.findById(id).orElseThrow(() -> new RuntimeException("Movie not found"));
+        Movie movie = movieRepository.findById(id).orElseThrow(() -> new NotFoundException("Movie not found"));
 
         // 2. if file is null do nothing but if file is not null, replace it
         String fileName = movie.getPoster(); // keep existing by default
@@ -165,7 +165,7 @@ public class MovieServiceImpl implements MovieService {
 
     @Override
     public String deleteMovie(Long id) throws IOException {
-        Movie movie = movieRepository.findById(id).orElseThrow(() -> new RuntimeException("Movie not found"));
+        Movie movie = movieRepository.findById(id).orElseThrow(() -> new NotFoundException("Movie not found"));
         Files.deleteIfExists(Paths.get(path + File.separator + movie.getPoster()));
         movieRepository.delete(movie);
         return String.format("Movie with id %d was deleted", id);
