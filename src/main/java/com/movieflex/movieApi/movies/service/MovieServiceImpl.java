@@ -9,6 +9,10 @@ import com.movieflex.movieApi.movies.response.MovieResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -89,15 +93,15 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public List<MovieResponse> getAllMovies() {
-        List<Movie> movies = movieRepository.findAll();
+    public Page<MovieResponse> getAllMovies(Integer pageNumber, Integer pageSize) {
 
-        List<MovieResponse> movieResponses = new ArrayList<>();
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
 
-        for(Movie movie : movies) {
+        Page<Movie> moviePage = movieRepository.findAll(pageable);
+
+        return moviePage.map(movie -> {
             String posterUrl = baseUrl + "/api/v1/file/" + movie.getPoster();
-
-            movieResponses.add(new MovieResponse(
+            return new MovieResponse(
                     movie.getMovieTitle(),
                     movie.getMovieStory(),
                     movie.getDirector(),
@@ -106,11 +110,10 @@ public class MovieServiceImpl implements MovieService {
                     movie.getReleaseYear(),
                     movie.getPoster(),
                     posterUrl
-            ));
-        }
-
-        return movieResponses;
+            );
+        });
     }
+
 
     @Override
     public MovieResponse updateMovie(Long id, MultipartFile poster, AddNewMovieRequest updatedMovie) throws IOException {

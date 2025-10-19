@@ -6,6 +6,7 @@ import com.movieflex.movieApi.movies.service.MovieService;
 import com.movieflex.movieApi.movies.utils.Converter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,9 +36,12 @@ public class MovieController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/all")
-    public ResponseEntity<List<MovieResponse>> getAllMovies() {
-        return ResponseEntity.ok(movieService.getAllMovies());
+    @GetMapping
+    public ResponseEntity<Page<MovieResponse>> getAllMovies(
+            @RequestParam(defaultValue = "0") Integer page,
+            @RequestParam(defaultValue = "2") Integer size
+    ) {
+        return ResponseEntity.ok(movieService.getAllMovies(page, size));
     }
 
     @PutMapping("/update/{id}")
