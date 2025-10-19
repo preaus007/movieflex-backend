@@ -8,25 +8,24 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 
 @Service
 public class FileServiceImpl implements FileService {
     @Override
     public ResponseEntity<String> uploadFile(String path, MultipartFile file) throws IOException {
-    if (file.isEmpty() || file.getSize() == 0) {
-        return ResponseEntity.badRequest().body("File is empty");
-    }
+        if (file.isEmpty() || file.getSize() == 0) {
+            return ResponseEntity.badRequest().body("File is empty");
+        }
 
-    if (file.getSize() > 2_000_000) { // 2MB
-        return ResponseEntity.badRequest().body("File is too large");
-    }
+        if (file.getSize() > 2_000_000) { // 2MB
+            return ResponseEntity.badRequest().body("File is too large");
+        }
 
-    // validate file type
-    if (!Objects.requireNonNull(file.getContentType()).startsWith("image/")) {
-        return ResponseEntity.badRequest().body("Only images are allowed");
-    }
+        // validate file type
+        if (!Objects.requireNonNull(file.getContentType()).startsWith("image/")) {
+            return ResponseEntity.badRequest().body("Only images are allowed");
+        }
 
         // Sanitize file name
         String fileName = Paths.get(Objects.requireNonNull(file.getOriginalFilename())).getFileName().toString();

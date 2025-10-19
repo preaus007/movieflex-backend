@@ -14,13 +14,13 @@ import java.io.IOException;
 import java.util.List;
 
 @RestController
-@RequestMapping
+@RequestMapping( "/movies" )
 @CrossOrigin
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 public class MovieController {
     private final MovieService movieService;
 
-    @PostMapping("/add-movie")
+    @PostMapping("/add")
     public ResponseEntity<MovieResponse> addNewMovie(
             @RequestPart MultipartFile poster, @RequestPart String data) throws IOException {
 
@@ -42,11 +42,11 @@ public class MovieController {
 
     @PutMapping("/update/{id}")
     public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id,
-                                                     @RequestBody String data,
-                                                     @RequestPart MultipartFile poster) throws IOException {
+                                                     @RequestPart MultipartFile poster,
+                                                     @RequestPart String data) throws IOException {
         if(poster.isEmpty()){ poster = null;}
         AddNewMovieRequest updatedData = Converter.convertToObject(data);
-        return ResponseEntity.ok(movieService.updateMovie(id, updatedData, poster));
+        return ResponseEntity.ok(movieService.updateMovie(id, poster, updatedData));
     }
 
     @DeleteMapping("/delete/{id}")
